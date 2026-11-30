@@ -1,6 +1,19 @@
-# 🚨 Alerta Vecinal Inteligente — Sistema IoT de Sirena Comunitaria
+# 🚨 Alerta Vecinal Inteligente — Sirena Comunitaria IoT
 
-Sistema integral de alerta temprana comunitaria compuesto por una **interfaz gráfica de monitoreo en Python (Flet)** bajo Programación Orientada a Objetos (POO) y un **nodo físico simulado en Wokwi (ESP32)** comunicado mediante protocolo **MQTT**.
+Sistema integral de alerta temprana para comunidades y barrios, compuesto por un **nodo físico simulado en Wokwi (ESP32)** y una **interfaz gráfica modular en Python (Flet)** diseñada bajo Programación Orientada a Objetos (POO) con lenguaje claro para cualquier operador o vecino.
+
+* **Autor:** [Samuel Llanos Erazo]
+* **Programa / Asignatura:** [Programacion 2 - Ingenieria electronica]
+* **Repositorio:** `sirena-esp32`
+
+---
+
+## 🌟 ¿Qué hace este proyecto?
+
+El sistema vigila y responde ante **dos tipos de emergencia comunitaria**, diferenciándolas visual y operativamente:
+
+* 🔴 **Alerta de Humo / Fuga de Gas:** Monitorea la concentración en el aire (escala `0` a `4095`). Cuando supera el límite establecido, activa una alerta roja de evacuación.
+* 🟠 **Alerta de Intrusión Perimetral:** Monitorea actividad o movimiento no autorizado (`0%` a `100%`). Cuando supera el umbral de seguridad, activa una alerta naranja de intrusión.
 
 ---
 
@@ -198,12 +211,4 @@ flowchart TD
 
 1. Abre el proyecto en Wokwi cargando `wokwi/diagram.json` y `wokwi/sketch.ino`.
 2. Inicia la simulación (*Start Simulation*).
-3. Mueve el potenciómetro de gas por encima de `2500` para observar la activación del LED rojo, el relé y la publicación en el monitor serial.
-
----
-
-## 9. Limitaciones Conocidas
-
-* **Persistencia en memoria:** El historial de eventos y gráficas se almacena en listas en memoria RAM dentro de `EstadoSistema`; al cerrar la ventana de la aplicación el historial se reinicia.
-* **Seguridad del broker público:** Al emplear `broker.hivemq.com` sin TLS ni credenciales para facilitar la simulación en Wokwi, cualquier cliente que conozca el tópico puede suscribirse; en un despliegue comunitario real se debe migrar a un broker privado con autenticación y cifrado TLS.
-* **Modo simulación integrado:** La interfaz incluye generadores aleatorios y controles deslizantes (`sliders`) para demostrar las alertas sin hardware conectado; en producción se desactiva el modo simulación para operar exclusivamente con telemetría MQTT real.
+3. M
