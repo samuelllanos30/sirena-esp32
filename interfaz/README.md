@@ -1,28 +1,40 @@
-﻿# Interfaz Gráfica - Sirena Comunitaria IoT (Parcial 3)
+﻿# 🔔 Alerta Vecinal Inteligente — Interfaz Gráfica (Parcial 3)
 
-Panel de supervisión y control desarrollado en **Python** utilizando el framework **Flet**, diseñado para monitorear en tiempo real las variables ambientales y gestionar las alertas del sistema comunitario basado en **ESP32**.
+Panel de monitoreo y control visual desarrollado en **Python** con el framework **Flet**, diseñado para que cualquier operador o vecino pueda supervisar y controlar de manera sencilla la **Sirena Comunitaria IoT**.
 
-## Funcionalidades principales
+---
 
-- **Banner de estado y selección de nodo:** Indicador visual dinámico (vigilancia normal o alerta activa) y selector de sector comunitario monitoreado.
-- **Monitoreo de Gas / Humo (GPIO 34 - ADC):** Visualización en escala de 12 bits (`0 - 4095 ADC`) con barra de progreso dinámica, modo de fluctuación automática y control deslizante manual para pruebas.
-- **Control de Sirena y Actuadores:** Botones de activación de pánico y silenciado remoto, junto con indicadores de estado para el relé de potencia (`GPIO 15`) y la frecuencia PWM del buzzer (`GPIO 14`).
-- **Configuración con Validación:** Formulario para ajustar el umbral crítico de detección (`100 - 4095 ADC`) y seleccionar la frecuencia del tono de alarma (`1000 Hz`, `1500 Hz` o `2200 Hz`).
-- **Historial de Eventos:** Registro cronológico en tiempo real con marca de hora, origen de cada alerta y opción para limpiar el historial.
+## 🌟 ¿Qué hace esta aplicación?
 
-## Requisitos e instalación
+1. **Vigilancia de dos tipos de emergencia diferenciadas:**
+   * 🔴 **Alerta de Humo / Gas:** Detecta concentraciones peligrosas en el aire y activa una alarma roja de evacuación.
+   * 🟠 **Alerta de Intrusión Perimetral:** Detecta movimientos sospechosos en zonas restringidas y activa una alarma naranja de seguridad.
+2. **Gráficas en tiempo real:** Muestra la evolución de ambos sensores segundo a segundo.
+3. **Simulación automática y manual:** Permite dejar los sensores funcionando solos o mover barras deslizantes para probar cómo reacciona el sistema ante una emergencia.
+4. **Interfaz dividida en 4 ventanas claras (Menú Lateral):**
+   * **Sensores y Gráficas:** Gráficas en vivo, simuladores manuales y encendido/apagado automático.
+   * **Sirena y Actuadores:** Estado físico de la sirena, botones de emergencia manual y botón para silenciar.
+   * **Ajustes y Límites:** Configuración de los valores de disparo y selección del tono de alarma.
+   * **Historial y Guía:** Bitácora con la hora exacta de cada evento y guía rápida de uso.
 
-1. Tener instalado **Python 3.9** o superior.
-2. Instalar la dependencia principal de interfaz gráfica:
-   ```bash
-   pip install flet
-   ```
-   *(O usando el archivo de dependencias: `pip install -r interfaz/requirements.txt`)*
+---
 
-## Ejecución
+## 📁 Organización del Proyecto
 
-Desde la carpeta raíz del repositorio (`sirena-esp32`):
+El código está dividido por responsabilidades para facilitar su lectura y mantenimiento:
 
-```bash
-python interfaz/main.py
-```
+```text
+interfaz/
+├── assets/
+│   └── logo.png              # Logo oficial de la aplicación
+├── modelo/
+│   └── estado.py             # Almacena los datos, límites e historial de las gráficas
+├── componentes/
+│   └── encabezado.py         # Barra superior con logo, selector de barrio y banner de alerta
+├── vistas/
+│   ├── vista_sensores.py     # Ventana 1: Gráficas en vivo y controles de sensores
+│   ├── vista_actuadores.py   # Ventana 2: Control de sirena, relé y botones manuales
+│   ├── vista_config.py       # Ventana 3: Configuración de límites y tono de sonido
+│   └── vista_historial.py    # Ventana 4: Historial de eventos y guía ciudadana
+├── main.py                   # Archivo principal que conecta el menú lateral y arranca la app
+└── README.md                 # Documentación del proyecto
