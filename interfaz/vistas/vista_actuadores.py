@@ -1,26 +1,28 @@
+from typing import Callable, Tuple
 import flet as ft
 from modelo.estado import EstadoSistema
 
 
-def construir_vista_actuadores(estado: EstadoSistema, on_activar_alarma, on_silenciar):
-    badge_sirena = ft.Container(
-        content=ft.Text("APAGADA", weight=ft.FontWeight.BOLD, size=12),
+def _crear_badge(texto_inicial: str) -> ft.Container:
+    """Crea una insignia visual estándar para el estado de los actuadores."""
+    return ft.Container(
+        content=ft.Text(texto_inicial, weight=ft.FontWeight.BOLD, size=12),
         bgcolor=ft.Colors.BLUE_GREY_700,
         padding=ft.padding.symmetric(horizontal=14, vertical=6),
         border_radius=20,
     )
-    badge_tipo = ft.Container(
-        content=ft.Text("NINGUNA", weight=ft.FontWeight.BOLD, size=12),
-        bgcolor=ft.Colors.BLUE_GREY_700,
-        padding=ft.padding.symmetric(horizontal=14, vertical=6),
-        border_radius=20,
-    )
-    badge_corriente = ft.Container(
-        content=ft.Text("EN ESPERA (SIN CORRIENTE)", weight=ft.FontWeight.BOLD, size=12),
-        bgcolor=ft.Colors.BLUE_GREY_700,
-        padding=ft.padding.symmetric(horizontal=14, vertical=6),
-        border_radius=20,
-    )
+
+
+def construir_vista_actuadores(
+    estado: EstadoSistema,
+    on_activar_alarma: Callable[[str, str], None],
+    on_silenciar: Callable,
+) -> Tuple[ft.Column, Callable[[], None]]:
+    """Construye la vista de monitoreo físico y control manual de la sirena."""
+    badge_sirena = _crear_badge("APAGADA")
+    badge_tipo = _crear_badge("NINGUNA")
+    badge_corriente = _crear_badge("EN ESPERA (SIN CORRIENTE)")
+    txt_sonido = ft.Text("Silencio total (0 Hz)", size=14, color=ft.Colors.WHITE70)
     txt_sonido = ft.Text("Silencio total (0 Hz)", size=14, color=ft.Colors.WHITE70)
 
     def actualizar_actuadores():
