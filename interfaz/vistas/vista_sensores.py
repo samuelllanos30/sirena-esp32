@@ -1,30 +1,47 @@
+from typing import Callable, List, Tuple
 import flet as ft
 from modelo.estado import EstadoSistema
 
 
-def construir_vista_sensores(estado: EstadoSistema, on_activar_alarma, on_registrar_evento, on_refrescar_todo):
-    # --- ELEMENTOS SENSOR 1: GAS / HUMO ---
-    txt_gas_valor = ft.Text(f"{estado.nivel_gas} unidades", size=24, weight=ft.FontWeight.BOLD)
-    txt_gas_estado = ft.Text("Aire limpio y seguro", color=ft.Colors.GREEN_400, weight=ft.FontWeight.W_600)
-    barra_gas = ft.ProgressBar(value=estado.nivel_gas / 4095, height=12, color=ft.Colors.GREEN_400, border_radius=8)
-
-    grafica_gas = ft.LineChart(
+def _crear_grafica_sensor(
+    historial: List[Tuple[int, int]],
+    color: str,
+    max_y: int,
+    labels_size: int,
+) -> ft.LineChart:
+    """Construye una gráfica de línea en tiempo real para telemetría de sensores."""
+    return ft.LineChart(
         data_series=[
             ft.LineChartData(
-                data_points=[ft.LineChartDataPoint(x, y) for x, y in estado.historial_gas],
+                data_points=[ft.LineChartDataPoint(x, y) for x, y in historial],
                 stroke_width=3,
-                color=ft.Colors.CYAN_400,
+                color=color,
                 curved=True,
-                below_line_bgcolor=ft.Colors.with_opacity(0.15, ft.Colors.CYAN_400),
+                below_line_bgcolor=ft.Colors.with_opacity(0.15, color),
             )
         ],
         min_y=0,
-        max_y=4100,
+        max_y=max_y,
         height=150,
         expand=True,
-        left_axis=ft.ChartAxis(labels_size=40),
+        left_axis=ft.ChartAxis(labels_size=labels_size),
         tooltip_bgcolor=ft.Colors.BLUE_GREY_800,
     )
+
+
+def construir_vista_sensores(
+    estado: EstadoSistema,
+    on_activar_alarma: Callable[[str, str], None],
+    on_registrar_evento: Callable[[str, str], None],
+    on_refrescar_todo: Callable[[], None],
+) -> Tuple[ft.Column, Callable[[], None]]:
+    """Construye la vista de monitoreo en vivo y simulación de sensores."""
+    # --- ELEMENTOS SENSOR 1: GAS / HUMO ---
+    txt_gas_valor = ft.Text(f"{estado.nivel_gas} unidades", size=24, weight=ft.FontWeight.BOLD)
+    txt_gas_estado = ft.Text("Aire limpio y seguro", color=ft.Colors.GREEN_400, weight=ft.FontWeight.W_600)
+    txt_gas_umbral = ft.Text(f"Límite: {estado.umbral_gas}", size=12, color=ft.Colors.WHITE54)
+    barra_gas = ft.ProgressBar(value=estado.nivel_gas / 4095, height=12, color=ft.Colors.GREEN_400, border_radius=8)
+    grafica_gas = _crear_grafica_sensor(estado.historial_gas, ft.Colors.CYAN_400, max_y=4100, labels_size=40)
 
     def mover_slider_gas(e):
         estado.auto_gas = False
@@ -40,13 +57,32 @@ def construir_vista_sensores(estado: EstadoSistema, on_activar_alarma, on_regist
         on_registrar_evento("Sensor de Humo/Gas", f"Lectura automática {texto}")
         on_refrescar_todo()
 
-    slider_gas = ft.Slider(min=0, max=4095, divisions=81, value=estado.nivel_gas, label="{value}", on_change=mover_slider_gas)
-    switch_gas = ft.Switch(label="Simulación automática cada 2 segundos", value=estado.auto_gas, on_change=cambiar_auto_gas)
+    slider_gas = ft.Slider(
+        min=0,
+        max=4095,
+        divisions=81,
+        value=estado.nivel_gas,
+        label="{value}",
+        tooltip="Desliza para simular concentración de humo o gas (0 a 4095 ADC)",
+        on_change=mover_slider_gas,
+    )
+    switch_gas = ft.Switch(
+        label="Simulación automática cada 2 segundos",
+        value=estado.auto_gas,
+        tooltip="Alterna entre lectura automática simulada y control deslizante manual",
+        on_change=cambiar_auto_gas,
+    )
 
     card_gas = ft.Container(
         content=ft.Column(
             [
-                ft.Row([ft.Icon(ft.Icons.AIR, color=ft.Colors.CYAN_300), ft.Text("1. Detector de Humo y Gas", size=17, weight=ft.FontWeight.BOLD)]),
+                ft.Row(
+                    [
+                        ft.Row([ft.Icon(ft.Icons.AIR, color=ft.Colors.CYAN_300), ft.Text("1. Detector de Humo y Gas", size=17, weight=ft.FontWeight.BOLD)]),
+                        txt_gas_umbral,
+                    ],
+                    alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                ),
                 ft.Text(
                     "Mide si hay presencia de humo o fuga de gas en el ambiente. Si supera el límite permitido, enciende la alarma roja.",
                     size=12,
@@ -72,25 +108,9 @@ def construir_vista_sensores(estado: EstadoSistema, on_activar_alarma, on_regist
     # --- ELEMENTOS SENSOR 2: INTRUSIÓN / MOVIMIENTO ---
     txt_int_valor = ft.Text(f"{estado.nivel_intrusion}%", size=24, weight=ft.FontWeight.BOLD)
     txt_int_estado = ft.Text("Perímetro tranquilo", color=ft.Colors.GREEN_400, weight=ft.FontWeight.W_600)
+    txt_int_umbral = ft.Text(f"Límite: {estado.umbral_intrusion}%", size=12, color=ft.Colors.WHITE54)
     barra_int = ft.ProgressBar(value=estado.nivel_intrusion / 100, height=12, color=ft.Colors.GREEN_400, border_radius=8)
-
-    grafica_intrusion = ft.LineChart(
-        data_series=[
-            ft.LineChartData(
-                data_points=[ft.LineChartDataPoint(x, y) for x, y in estado.historial_intrusion],
-                stroke_width=3,
-                color=ft.Colors.AMBER_400,
-                curved=True,
-                below_line_bgcolor=ft.Colors.with_opacity(0.15, ft.Colors.AMBER_400),
-            )
-        ],
-        min_y=0,
-        max_y=105,
-        height=150,
-        expand=True,
-        left_axis=ft.ChartAxis(labels_size=35),
-        tooltip_bgcolor=ft.Colors.BLUE_GREY_800,
-    )
+    grafica_intrusion = _crear_grafica_sensor(estado.historial_intrusion, ft.Colors.AMBER_400, max_y=105, labels_size=35)
 
     def mover_slider_intrusion(e):
         estado.auto_intrusion = False
@@ -106,13 +126,32 @@ def construir_vista_sensores(estado: EstadoSistema, on_activar_alarma, on_regist
         on_registrar_evento("Sensor de Intrusión", f"Vigilancia automática {texto}")
         on_refrescar_todo()
 
-    slider_intrusion = ft.Slider(min=0, max=100, divisions=50, value=estado.nivel_intrusion, label="{value}%", on_change=mover_slider_intrusion)
-    switch_intrusion = ft.Switch(label="Simulación automática cada 2 segundos", value=estado.auto_intrusion, on_change=cambiar_auto_intrusion)
+    slider_intrusion = ft.Slider(
+        min=0,
+        max=100,
+        divisions=50,
+        value=estado.nivel_intrusion,
+        label="{value}%",
+        tooltip="Desliza para simular porcentaje de actividad en el perímetro (0% a 100%)",
+        on_change=mover_slider_intrusion,
+    )
+    switch_intrusion = ft.Switch(
+        label="Simulación automática cada 2 segundos",
+        value=estado.auto_intrusion,
+        tooltip="Alterna entre vigilancia automática simulada y control deslizante manual",
+        on_change=cambiar_auto_intrusion,
+    )
 
     card_intrusion = ft.Container(
         content=ft.Column(
             [
-                ft.Row([ft.Icon(ft.Icons.SENSORS_ROUNDED, color=ft.Colors.AMBER_300), ft.Text("2. Detector de Intrusión Perimetral", size=17, weight=ft.FontWeight.BOLD)]),
+                ft.Row(
+                    [
+                        ft.Row([ft.Icon(ft.Icons.SENSORS_ROUNDED, color=ft.Colors.AMBER_300), ft.Text("2. Detector de Intrusión Perimetral", size=17, weight=ft.FontWeight.BOLD)]),
+                        txt_int_umbral,
+                    ],
+                    alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                ),
                 ft.Text(
                     "Vigila movimientos no autorizados en zonas restringidas o puertas comunales. Dispara la alerta naranja de seguridad.",
                     size=12,
@@ -138,6 +177,7 @@ def construir_vista_sensores(estado: EstadoSistema, on_activar_alarma, on_regist
     def actualizar_sensores():
         # Actualizar Gas
         txt_gas_valor.value = f"{estado.nivel_gas} unidades"
+        txt_gas_umbral.value = f"Límite: {estado.umbral_gas}"
         barra_gas.value = min(max(estado.nivel_gas / 4095, 0.0), 1.0)
         slider_gas.value = estado.nivel_gas
         grafica_gas.data_series[0].data_points = [ft.LineChartDataPoint(x, y) for x, y in estado.historial_gas]
@@ -157,6 +197,7 @@ def construir_vista_sensores(estado: EstadoSistema, on_activar_alarma, on_regist
 
         # Actualizar Intrusión
         txt_int_valor.value = f"{estado.nivel_intrusion}%"
+        txt_int_umbral.value = f"Límite: {estado.umbral_intrusion}%"
         barra_int.value = min(max(estado.nivel_intrusion / 100, 0.0), 1.0)
         slider_intrusion.value = estado.nivel_intrusion
         grafica_intrusion.data_series[0].data_points = [ft.LineChartDataPoint(x, y) for x, y in estado.historial_intrusion]
