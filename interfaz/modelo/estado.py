@@ -63,3 +63,15 @@ class EstadoSistema:
         self.umbral_gas = self.UMBRAL_GAS_DEFAULT
         self.umbral_intrusion = self.UMBRAL_INTRUSION_DEFAULT
         self.frecuencia_hz = self.FRECUENCIA_HZ_DEFAULT
+    def to_dict(self) -> dict:
+        """Serializa el estado actual del sistema para telemetría MQTT o diagnóstico."""
+        return {
+            "sector": self.sector,
+            "sirena_activa": self.sirena_activa,
+            "tipo_alarma": self.tipo_alarma,
+            "motivo_alarma": self.motivo_alarma,
+            "gas": {"valor": self.nivel_gas, "umbral": self.umbral_gas},
+            "intrusion": {"valor": self.nivel_intrusion, "umbral": self.umbral_intrusion},
+            "frecuencia_hz": self.frecuencia_hz,
+            "timestamp": self.obtener_hora_actual(),
+        }
