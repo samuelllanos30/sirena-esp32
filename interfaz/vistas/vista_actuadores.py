@@ -24,7 +24,6 @@ def construir_vista_actuadores(
     badge_corriente = _crear_badge("EN ESPERA (SIN CORRIENTE)")
     txt_sonido = ft.Text("Silencio total (0 Hz)", size=14, color=ft.Colors.WHITE70)
 
-    # 1. Creamos el botón en una variable ANTES de actualizar_actuadores()
     btn_silenciar = ft.ElevatedButton(
         "APAGAR Y SILENCIAR SIRENA",
         icon=ft.Icons.VOLUME_OFF_ROUNDED,
@@ -52,7 +51,6 @@ def construir_vista_actuadores(
 
             badge_corriente.content.value = "ACTIVADO (SIRENA EXTERIOR ENCENDIDA)"
             badge_corriente.bgcolor = ft.Colors.GREEN_700
-            # 2. Cuando suena la alarma, el botón de silenciar se resalta en verde
             btn_silenciar.bgcolor = ft.Colors.GREEN_700
         else:
             badge_sirena.content.value = "APAGADA"
@@ -62,7 +60,6 @@ def construir_vista_actuadores(
             badge_corriente.content.value = "EN ESPERA (SIN CORRIENTE)"
             badge_corriente.bgcolor = ft.Colors.BLUE_GREY_700
             txt_sonido.value = "Silencio total (0 Hz)"
-            # 3. Cuando está en silencio, vuelve a gris
             btn_silenciar.bgcolor = ft.Colors.BLUE_GREY_700
 
     card_estado_fisico = ft.Container(
@@ -102,6 +99,7 @@ def construir_vista_actuadores(
                             color=ft.Colors.WHITE,
                             height=48,
                             expand=True,
+                            tooltip="Activa tono continuo de evacuación en todo el sector",
                             on_click=lambda _: on_activar_alarma("GAS", "Activación manual por incendio/humo"),
                         ),
                         ft.ElevatedButton(
@@ -111,12 +109,12 @@ def construir_vista_actuadores(
                             color=ft.Colors.WHITE,
                             height=48,
                             expand=True,
+                            tooltip="Activa alarma disuasiva por actividad sospechosa",
                             on_click=lambda _: on_activar_alarma("INTRUSION", "Activación manual por intrusión sospechosa"),
                         ),
                     ],
                     spacing=14,
                 ),
-                # 4. Aquí simplemente colocamos la variable btn_silenciar dentro de la tarjeta
                 btn_silenciar,
             ],
             spacing=14,
