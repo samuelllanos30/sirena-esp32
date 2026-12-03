@@ -23,7 +23,18 @@ def construir_vista_actuadores(
     badge_tipo = _crear_badge("NINGUNA")
     badge_corriente = _crear_badge("EN ESPERA (SIN CORRIENTE)")
     txt_sonido = ft.Text("Silencio total (0 Hz)", size=14, color=ft.Colors.WHITE70)
-    txt_sonido = ft.Text("Silencio total (0 Hz)", size=14, color=ft.Colors.WHITE70)
+
+    # 1. Creamos el botón en una variable ANTES de actualizar_actuadores()
+    btn_silenciar = ft.ElevatedButton(
+        "APAGAR Y SILENCIAR SIRENA",
+        icon=ft.Icons.VOLUME_OFF_ROUNDED,
+        bgcolor=ft.Colors.BLUE_GREY_700,
+        color=ft.Colors.WHITE,
+        height=46,
+        width=float("inf"),
+        tooltip="Detiene el sonido de la sirena y devuelve el sistema a estado seguro",
+        on_click=on_silenciar,
+    )
 
     def actualizar_actuadores():
         if estado.sirena_activa:
@@ -41,6 +52,8 @@ def construir_vista_actuadores(
 
             badge_corriente.content.value = "ACTIVADO (SIRENA EXTERIOR ENCENDIDA)"
             badge_corriente.bgcolor = ft.Colors.GREEN_700
+            # 2. Cuando suena la alarma, el botón de silenciar se resalta en verde
+            btn_silenciar.bgcolor = ft.Colors.GREEN_700
         else:
             badge_sirena.content.value = "APAGADA"
             badge_sirena.bgcolor = ft.Colors.BLUE_GREY_700
@@ -49,6 +62,8 @@ def construir_vista_actuadores(
             badge_corriente.content.value = "EN ESPERA (SIN CORRIENTE)"
             badge_corriente.bgcolor = ft.Colors.BLUE_GREY_700
             txt_sonido.value = "Silencio total (0 Hz)"
+            # 3. Cuando está en silencio, vuelve a gris
+            btn_silenciar.bgcolor = ft.Colors.BLUE_GREY_700
 
     card_estado_fisico = ft.Container(
         content=ft.Column(
@@ -101,15 +116,8 @@ def construir_vista_actuadores(
                     ],
                     spacing=14,
                 ),
-                ft.ElevatedButton(
-                    "APAGAR Y SILENCIAR SIRENA",
-                    icon=ft.Icons.VOLUME_OFF_ROUNDED,
-                    bgcolor=ft.Colors.BLUE_GREY_700,
-                    color=ft.Colors.WHITE,
-                    height=46,
-                    width=float("inf"),
-                    on_click=on_silenciar,
-                ),
+                # 4. Aquí simplemente colocamos la variable btn_silenciar dentro de la tarjeta
+                btn_silenciar,
             ],
             spacing=14,
         ),
