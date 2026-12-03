@@ -50,3 +50,16 @@ class EstadoSistema:
 
     def obtener_hora_actual(self) -> str:
         return datetime.now().strftime("%H:%M:%S")
+    def hay_alerta_gas(self) -> bool:
+        """Indica si la concentración de humo/gas supera el umbral configurado."""
+        return self.nivel_gas > self.umbral_gas
+
+    def hay_alerta_intrusion(self) -> bool:
+        """Indica si el nivel de intrusión perimetral supera el umbral configurado."""
+        return self.nivel_intrusion > self.umbral_intrusion
+
+    def restaurar_umbrales_default(self) -> None:
+        """Restablece los umbrales y la frecuencia de sirena a sus valores iniciales."""
+        self.umbral_gas = self.UMBRAL_GAS_DEFAULT
+        self.umbral_intrusion = self.UMBRAL_INTRUSION_DEFAULT
+        self.frecuencia_hz = self.FRECUENCIA_HZ_DEFAULT
